@@ -1,0 +1,161 @@
+{% extends "dashboard/dashbase.html" %}
+{% load static %}
+
+{% block content %}
+<div class="content-page">
+    <div class="content">
+        <div class="container mt-4">
+
+            <!-- Toggle Button -->
+            <div class="mb-3 d-flex justify-content-end">
+                <button id="toggleChart" class="btn btn-sm btn-outline-primary">Switch to Posts per User</button>
+            </div>
+
+            <!-- Chart Card -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="header-title" id="chartTitle">Posts Per Day (Last 7 Days)</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="postsChart" height="120"></canvas>
+                </div>
+            </div>
+
+        </div>
+   
+
+
+<div class="container mt-4">
+<h2 class="text-2xl font-bold mb-4">All Reported posts</h2>
+<table id="reportsTable" class="w-full border-collapse border border-gray-300 shadow-md">
+  <thead class="bg-gray-100">
+    <tr>
+      <th class="border border-gray-300 px-4 py-2 text-left">ID</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Post Owner</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Reported Post</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Reporter</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Reason</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Details</th>
+      <th class="border border-gray-300 px-4 py-2 text-left">Date</th>
+      <th class="border border-gray-300 px-4 py-2 text-center">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for report in reports %}
+    <tr id="report-row-{{ report.id }}" class="hover:bg-gray-50">
+      <td class="border border-gray-300 px-4 py-2">{{ report.id }}</td>
+      <td class="border border-gray-300 px-4 py-2"> <a href="{% url 'account:profile' report.post.author %}"> {{ report.post.author }}</a> </td>
+      <td class="border border-gray-300 px-4 py-2 ">
+        <img style="width:82px; height:82px;" src={{ report.post.file.url}} />
+    </td>
+      <td class="border border-gray-300 px-4 py-2">{{ report.reporter.username }}</td>
+      <td class="border border-gray-300 px-4 py-2">{{ report.get_reason_display }}</td>
+      <td class="border border-gray-300 px-4 py-2">{{ report.details }}</td>
+      <td class="border border-gray-300 px-4 py-2">{{ report.created_at|date:"Y-m-d H:i" }}</td>
+      <td class="border border-gray-300 px-4 py-2 text-center">
+        <button 
+          class="px-3 py-1 rounded text-sm"
+          onclick="markSolved({{ report.id }})">
+          Solved
+        </button>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" class="border border-gray-300 px-4 py-2 text-center">No reports yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+
+</div>
+</div>
+ </div>
+
+
+
+
+
+<!-- Chart.js -->
+
+<script>
+  function markSolved(reportId) {
+    if (!confirm("Are you sure you want to mark this report as solved?")) return;
+
+    const url = "{% url 'dashboard:solve_report' 0 %}".replace("0", reportId);
+
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/json",
+      },
+    })
+    .then(response => {
+      if (response.ok) {
+        document.getElementById(`report-row-${reportId}`).remove();
+      } else {
+        alert("Failed to delete report.");
+      }
+    })
+    .catch(() => alert("Error: Could not connect to server."));
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById("postsChart").getContext("2d");
+
+    const dailyLabels = {{ posts_chart_labels|safe }};
+    const dailyData = {{ posts_chart_data|safe }};
+
+    const userLabels = {{ user_chart_labels|safe }};
+    const userData = {{ user_chart_data|safe }};
+
+    let currentChart = 'daily';
+
+    const chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: "Posts",
+                data: dailyData,
+                backgroundColor: "rgba(54, 162, 235, 0.6)",
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                duration: 1000
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    document.getElementById("toggleChart").addEventListener("click", function () {
+        if (currentChart === 'daily') {
+            chart.data.labels = userLabels;
+            chart.data.datasets[0].data = userData;
+            chart.data.datasets[0].label = "Posts by User";
+            document.getElementById("chartTitle").textContent = "Posts Per User (Last 7 Days)";
+            this.textContent = "Switch to Posts per Day";
+            currentChart = 'user';
+        } else {
+            chart.data.labels = dailyLabels;
+            chart.data.datasets[0].data = dailyData;
+            chart.data.datasets[0].label = "Posts";
+            document.getElementById("chartTitle").textContent = "Posts Per Day (Last 7 Days)";
+            this.textContent = "Switch to Posts per User";
+            currentChart = 'daily';
+        }
+
+        chart.update();
+    });
+</script>
+{% endblock %}

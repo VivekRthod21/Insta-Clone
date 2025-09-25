@@ -1,0 +1,20 @@
+from django.apps import AppConfig
+
+class AccountConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'account'
+
+    def ready(self):
+        import account.signals
+
+
+
+
+from django.apps import AppConfig
+
+class AccountConfig(AppConfig):
+    name = "account"
+
+    def ready(self):
+        # import signals to connect handlers
+        import account.signals  # noqa

@@ -1,0 +1,62 @@
+{% extends "account/base.html" %} {% load static %} {% block title %}Instello{% endblock title %} {% block content %}
+
+<div id="wrapper">
+
+    {% if followers %}
+    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Followers</h2>
+    <div class="grid sm:grid-cols-2 gap-2 mt-5 mb-6 text-xs font-normal text-gray-500 dark:text-white/80" uk-scrollspy="target: > div; cls: uk-animation-scale-up; delay: 100">
+
+        {% for user in followers %}
+        <div class="bg-white flex gap-4 items-center flex-wrap justify-between p-5 rounded-lg shadow-sm border1 dark:bg-dark2">
+            <a href="{% url 'account:profile' user.follower.username %}">
+                {% if user.follower.profile.image %}
+                    <img src="{{ user.follower.profile.image.url }}" alt="{{ user.follower.username }}"
+                         class="rounded-full lg:w-16 lg:h-16 w-10 h-10 object-cover">
+                {% else %}
+                    <img src="{% static 'images/default.jpeg' %}" alt="{{ user.follower.username }}"
+                         class="rounded-full lg:w-16 lg:h-16 w-10 h-10 object-cover">
+                {% endif %}
+            </a>
+            <div class="flex-1">
+                <a href="{% url 'account:profile' user.follower.username %}">
+                    <h4 class="font-semibold text-sm text-black dark:text-white">{{ user.follower.username }}</h4>
+                </a>
+                <div class="mt-0.5">Follower</div>
+            </div>
+            <button type="button" class="button bg-secondery rounded-full py-1.5 font-semibold">Follow</button>
+        </div>
+        {% endfor %}
+
+    </div>
+    {% endif %} {% if following %}
+    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Following</h2>
+    <div class="grid sm:grid-cols-2 gap-2 mt-5 text-xs font-normal text-gray-500 dark:text-white/80" uk-scrollspy="target: > div; cls: uk-animation-scale-up; delay: 100">
+
+        {% for user in following %}
+        <div class="bg-white flex gap-4 items-center flex-wrap justify-between p-5 rounded-lg shadow-sm border1 dark:bg-dark2">
+            <a href="{% url 'account:profile' user.following.username %}">
+                {% if user.following.profile.image %}
+                    <img src="{{ user.following.profile.image.url }}" alt="{{ user.following.username }}"
+                         class="rounded-full lg:w-16 lg:h-16 w-10 h-10 object-cover">
+                {% else %}
+                    <img src="{% static 'images/default.jpeg' %}" alt="{{ user.following.username }}"
+                         class="rounded-full lg:w-16 lg:h-16 w-10 h-10 object-cover">
+                {% endif %}
+            </a>
+            <div class="flex-1">
+                <a href="{% url 'account:profile' user.following.username %}">
+                    <h4 class="font-semibold text-sm text-black dark:text-white">{{ user.following.username }}</h4>
+                </a>
+                <div class="mt-0.5">Following</div>
+            </div>
+            <button type="button" class="button bg-secondery rounded-full py-1.5 font-semibold">Unfollow</button>
+        </div>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+</div>
+
+
+{% endblock content %}

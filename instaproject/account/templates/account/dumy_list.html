@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your Followers</h2>
+<ul>
+{% for user in followers %}
+    <li><a href="{% url 'message:message_detail' user.id %}">{{ user.username }}</a></li>
+{% empty %}
+    <li>No followers to chat with.</li>
+{% endfor %}
+</ul>
+{% endblock %}

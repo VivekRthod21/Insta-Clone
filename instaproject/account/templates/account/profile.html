@@ -1,0 +1,440 @@
+{% extends "account/base.html" %} {% load static %} {% block title %}Instello-Profile{% endblock title %}
+{% block content %}
+
+<div id="wrapper">
+
+    {% include "account/sidebar.html" %}
+
+    <main class="2xl:ml-[--w-side] xl:ml-[--w-side-md] md:ml-[--w-side-small]">
+
+        <div class="main__inner">
+
+            <!-- profile  -->
+            <div class="py-6 relative">
+
+                <div class="flex md:gap-16 gap-4 max-md:flex-col">
+                    <div
+                        class="relative md:p-1 rounded-full h-full max-md:w-16 bg-gradient-to-tr from-pink-400 to-pink-600 shadow-md hover:scale-110 duration-500 uk-animation-scale-up">
+                        <div
+                            class="relative md:w-40 md:h-40 h-16 w-16 rounded-full overflow-hidden md:border-[6px] border-gray-100 shrink-0 dark:border-slate-900">
+                            <img src="{{ profile_user.avatar.url }}" alt="" class="w-full h-full absolute object-cover">
+                        </div>
+                        <button type="button"
+                            class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white shadow p-1.5 rounded-full sm:flex hidden">
+                            <ion-icon name="camera" class="text-2xl"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="max-w-2x flex-1">
+                        <h3 class="md:text-xl text-base font-semibold text-black dark:text-white">
+                            {{ profile_user.username }} </h3>
+
+                        <p class="sm:text-sm text-blue-600 mt-1 font-normal text-xs">@{{ profile_user.username }}</p>
+
+                        <p class="text-sm mt-2 md:font-normal font-light  text-black dark:text-white">
+                            {{ profile_user.bio }} </p>
+
+                        {% if profile_user.website %}
+                        <a href="{{ profile_user.website }}" target="_blank" rel="noopener noreferrer"
+                            class="text-sm mt-2 md:font-normal font-light text-blue-500 hover:underline">
+                            {{ profile_user.website }}
+                        </a></br>
+                        </br>
+                        {% endif %}
+
+                        <p class="mt-2 space-x-2 text-gray-500 text-sm hidden" style="margin-top: 11px; ">
+                            <a href="#" class="inline-block">Travel</a> . <a href="#" class="inline-block">Business</a>
+                            .
+                            <a href="#" class="inline-block">Technolgy</a> </p>
+
+                        {% if request.user != profile_user %} {% if is_following %}
+                        <form method="post" action="{% url 'account:toggle_follow' profile_user.username %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="font-semibold text-md px-4 py-1.5 rounded-md bg-white border border-gray-300 text-gray-800 hover:bg-gray-100">
+                                Unfollow
+                            </button>
+                        </form>
+
+                        {% elif follow_request_sent %}
+                        <button type="button" disabled
+                            class="font-semibold text-md px-4 py-1.5 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed">
+                            Request sent
+                        </button>
+
+                        {% else %}
+                        <form method="post" action="{% url 'account:send_follow_request' profile_user.username %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="font-semibold text-md px-4 py-1.5 rounded-md bg-blue-500 text-white hover:bg-blue-600">
+                                Follow
+                            </button>
+                        </form>
+                        {% endif %} {% else %}
+                        <a href="{% url 'account:profile_edit' %}"
+                            class="px-4 py-1 rounded-md bg-gray-100 border border-gray-300 text-gray-800 font-semibold hover:bg-gray-200 mt-2">
+                            Edit Profile
+                        </a> {% endif %}
+
+                        <div class="flex flex-col md:flex-row justify-between md:mt-8 mt-4 gap-6">
+    <!-- Stats Section (Posts, Following, Followers) -->
+    <div class="flex flex-wrap justify-between gap-6 sm:text-sm text-xs w-full">
+        <!-- Posts Section -->
+        <div class="flex flex-col items-center">
+            <p class="text-black dark:text-white">Posts</p>
+            <h3 class="text-base font-normal sm:text-xl sm:font-bold mt-1 text-black dark:text-white">{{ posts_count }}</h3>
+        </div>
+
+        <!-- Following Section -->
+        <div class="flex flex-col items-center">
+            <a href="{% url 'account:following_list' user.username %}">
+                <p class="text-black dark:text-white">Following</p>
+            </a>
+            <h3 class="text-base font-normal sm:text-xl sm:font-bold mt-1 text-black dark:text-white">{{ following_count }}</h3>
+        </div>
+
+        <!-- Followers Section -->
+        <div class="flex flex-col items-center">
+            <a href="{% url 'account:followers_list' user.username %}">
+                <p class="text-black dark:text-white">Followers</p>
+            </a>
+            <h3 class="text-base font-normal sm:text-xl sm:font-bold mt-1 text-black dark:text-white">{{ followers_count }}</h3>
+        </div>
+    </div>
+
+    <!-- Dropdown Section -->
+    <div class="relative">
+  
+        <!-- Dropdown Menu -->
+        
+                {% if user == profile_user %}
+                    <div class="mt-4 text-center">
+                        <button id="privacy-toggle-btn" class="px-5 py-1 rounded-md text-white 
+                        {% if profile_user.is_private %}bg-red-500 hover:bg-red-600{% else %}bg-green-500 hover:bg-green-600{% endif %}">
+                            {% if profile_user.is_private %}Switch to Public{% else %}Switch to Private{% endif %}
+                        </button>
+                    </div>
+                {% endif %}
+         
+    </div>
+</div>
+
+
+                        {% if show_posts %}
+                        <h5 class="font-bold text-white mt-6">Recent Stories</h5>
+                        <div class="grid grid-cols-3 md:grid-cols-5 gap-4 mt-3">
+                            {% for story in stories %}
+                            <div class="relative group">
+
+                                {% if request.user == profile_user %}
+                                <!-- Story thumbnail -->
+                                <a href="{{ story.file.url }}" data-caption="{{ story.story_caption }}" uk-lightbox>
+                                    <img src="{{ story.file.url }}" class="rounded-lg object-cover w-full h-40">
+                                </a>
+                                <!-- Delete Button Always Visible -->
+                                <form method="POST" action="{% url 'account:delete_story' story.id %}"
+                                    class="absolute top-2 right-2">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded shadow">
+                                        ✕ Delete
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% empty %}
+                            <p class="text-gray-500">No stories yet.</p>
+                            {% endfor %}
+                        </div>
+
+                        <h5 class="font-bold text-white mt-6">Posts</h5>
+
+                        {% if request.user == profile_user %}
+                        <a href="{% url 'account:saved_posts' %}" class="save-btn button__ico ml-auto">
+                            <ion-icon class="text-xl" name="bookmark"></ion-icon>
+                        </a>
+                        {% endif %}
+
+                        <div class="grid lg:grid-cols-4 sm:grid-cols-3 grid-cols-2 gap-3 mt-6"
+                            uk-scrollspy="target: > div; cls: uk-animation-scale-up; delay: 100">
+
+                            {% for post in posts %}
+                            <div>
+                                <!-- Post Thumbnail -->
+                                <a href="#preview_modal_{{ post.id }}" uk-toggle>
+
+                                    <div class="lg:hover:scale-105 hover:shadow-lg hover:z-10 duration-500 delay-100">
+                                        <div class="relative overflow-hidden rounded-lg uk-transition-toggle">
+                                            <div class="relative w-full lg:h-60 aspect-square">
+                                                {% if post.is_video %}
+                                                <video class="w-full h-full object-cover rounded-lg" muted
+                                                    preload="metadata">
+                                                    <source src="{{ post.file.url }}" type="video/mp4">
+                                                </video>
+                                                {% elif post.is_image %}
+                                                <img src="{{ post.file.url }}" alt="post"
+                                                    class="w-full h-full object-cover rounded-lg">
+                                                {% endif %}
+
+                                            </div>
+
+                                            <!-- Overlay with Likes & Comments -->
+                                            <div
+                                                class="absolute inset-0 bg-black/30 backdrop-blur-sm uk-transition-fade">
+                                                <div
+                                                    class="flex items-center justify-center gap-6 text-white w-full h-full text-sm font-medium">
+                                                    <div class="flex items-center gap-2">
+                                                        <ion-icon class="text-2xl" name="heart-circle"></ion-icon>
+                                                        {{ post.likes.count }}
+                                                    </div>
+                                                    <div class="flex items-center gap-2">
+                                                        <ion-icon class="text-2xl" name="chatbubble-ellipses">
+                                                        </ion-icon>
+                                                        {% with comments=post.comments.all %}
+                                                        {{ comments|length }}
+                                                        {% endwith %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </a>
+
+                                <!-- Post Preview Modal -->
+                                <div id="preview_modal_{{ post.id }}" uk-modal>
+                                    <div
+                                        class="uk-modal-dialog relative mx-auto rounded-lg shadow-xl lg:flex items-start max-w-5xl w-full lg:h-[80vh]">
+
+                                        <!-- Media Section -->
+                                        <div
+                                            class="lg:w-[calc(100vw-400px)] w-full h-96 lg:h-full flex items-center justify-center relative bg-black overflow-hidden">
+                                            {% if post.is_video %}
+                                            <video controls class="w-full h-full object-contain">
+                                                <source src="{{ post.file.url }}" type="video/mp4">
+                                            </video>
+                                            {% elif post.is_image %}
+                                            <img src="{{ post.file.url }}" alt="post"
+                                                class="max-w-full max-h-full object-contain">
+                                            {% endif %}
+
+                                            <!-- Close Button -->
+                                            <button type="button"
+                                                class="bg-white rounded-full p-2 absolute top-4 right-4 uk-modal-close z-10 dark:bg-slate-600">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+
+                                        <!-- Sidebar -->
+                                        <div
+                                            class="lg:w-[450px] w-full bg-white dark:bg-dark2 h-full flex flex-col justify-between overflow-y-auto">
+
+                                            <!-- Post Header -->
+                                            <div class="p-5 flex gap-3 text-sm font-medium">
+                                                <img src="{{ post.author.avatar.url }}" alt=""
+                                                    class="w-9 h-9 rounded-full">
+                                                <div class="flex-1">
+                                                    <h4 class="text-black dark:text-white font-medium">
+                                                        {{ post.author.username }}
+                                                    </h4>
+                                                    <div class="text-gray-500 dark:text-white/80 text-xs">
+                                                        {{ post.created_at|timesince }} ago
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Caption -->
+                                            <p class="px-5 text-sm leading-6 text-gray-800 dark:text-gray-200">
+                                                {{ post.caption }}
+                                            </p>
+
+                                            <!-- Likes, Comments & Actions -->
+                                            <div
+                                                class="shadow mt-3 px-5 py-3 flex items-center gap-4 text-xs font-semibold border-t dark:border-slate-700/40">
+                                                <div class="flex items-center gap-2.5">
+                                                    <ion-icon class="text-lg text-red-500" name="heart"></ion-icon>
+                                                    {{ post.likes.count }} likes
+                                                </div>
+                                                <div class="flex items-center gap-3">
+                                                    <ion-icon class="text-lg" name="chatbubble-ellipses"></ion-icon>
+                                                    {% with comments=post.comments.all %}
+                                                    {{ comments|length }}
+                                                    {% endwith %}
+                                                </div>
+                                                <button class="ml-auto">
+                                                    <ion-icon class="text-xl" name="share-outline"></ion-icon>
+                                                </button>
+
+                                                <button>
+                                                    <ion-icon class="text-xl" name="bookmark-outline"></ion-icon>
+                                                </button>
+                                            </div>
+
+                                            <!-- Delete Button Overlay (visible only to post author) -->
+                                            {% if post.author == request.user %}
+                                            <form method="post" action="{% url 'account:delete_post' post.id %}"
+                                                class="absolute top-2 right-2 z-20">
+                                                {% csrf_token %}
+                                                <button type="submit"
+                                                    class="bg-red-600 hover:bg-red-700 text-white text-sm px-2 py-1 p-2">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                            {% endif %}
+
+                                            <div
+                                                class="sm:p-4 p-2.5 border-t border-gray-100 font-normal space-y-3 relative dark:border-slate-700/40">
+                                                {% with comments=post.comments.all %}
+                                                {# --- First 2 comments --- #}
+                                                <div id="top-comments-{{ post.id }}" class="space-y-3">
+                                                    {% for c in comments|slice:":2" %}
+                                                    <div class="flex items-start gap-3 relative">
+                                                        <a href="{% url 'account:profile' c.author.username %}">
+                                                            {% if c.author.avatar %}
+                                                            <img src="{{ c.author.avatar.url }}"
+                                                                alt="{{ c.author.username }}"
+                                                                class="w-6 h-6 mt-1 rounded-full object-cover">
+                                                            {% else %}
+                                                            <img src="{% static 'images/default-avatar.png' %}"
+                                                                alt="{{ c.author.username }}"
+                                                                class="w-6 h-6 mt-1 rounded-full object-cover">
+                                                            {% endif %}
+                                                        </a>
+                                                        <div class="flex-1">
+                                                            <a href="{% url 'account:profile' c.author.username %}"
+                                                                class="text-black font-medium inline-block dark:text-white">
+                                                                {{ c.author.username }}
+                                                            </a>
+                                                            <p class="mt-0.5 text-white">{{ c.text|linebreaksbr }}</p>
+                                                            <div class="text-[11px] text-gray-500 dark:text-white/80">
+                                                                {{ c.created_at|timesince }} ago</div>
+                                                        </div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+
+                                                {# --- Hidden comments --- #}
+                                                {% if comments|length > 2 %}
+                                                <div id="more-comments-{{ post.id }}" class="hidden space-y-3">
+                                                    {% for c in comments|slice:"2:" %}
+                                                    <div class="flex items-start gap-3 relative">
+                                                        <a href="{% url 'account:profile' c.author.username %}">
+                                                            {% if c.author.avatar %}
+                                                            <img src="{{ c.author.avatar.url }}"
+                                                                alt="{{ c.author.username }}"
+                                                                class="w-6 h-6 mt-1 rounded-full object-cover">
+                                                            {% else %}
+                                                            <img src="{% static 'images/default.jpeg' %}"
+                                                                alt="{{ c.author.username }}"
+                                                                class="w-6 h-6 mt-1 rounded-full object-cover">
+                                                            {% endif %}
+                                                        </a>
+                                                        <div class="flex-1">
+                                                            <a href="{% url 'account:profile' c.author.username %}"
+                                                                class="text-black font-medium inline-block dark:text-white">
+                                                                {{ c.author.username }}
+                                                            </a>
+                                                            <p class="mt-0.5 text-white">{{ c.text|linebreaksbr }}</p>
+                                                            <div class="text-[11px] text-gray-500 dark:text-white/80">
+                                                                {{ c.created_at|timesince }} ago</div>
+                                                        </div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+
+                                                <button type="button"
+                                                    class="flex items-center gap-1.5 text-gray-500 hover:text-blue-500 mt-2"
+                                                    onclick="document.getElementById('more-comments-{{ post.id }}').classList.toggle('hidden')">
+                                                    <ion-icon name="chevron-down-outline" class="ml-auto duration-200">
+                                                    </ion-icon>
+                                                    More Comment
+                                                </button>
+                                                {% endif %}
+                                                {% endwith %}
+                                            </div>
+
+                                            {# --- Add comment form (under the list) --- #}
+                                            <form method="post" action="{% url 'account:comment_create' post.id %}"
+                                                class="comment-form sm:px-4 sm:py-3 p-2.5 border-t border-gray-100 flex items-center gap-2 dark:border-slate-700/40"
+                                                data-post-id="{{ post.id }}">
+                                                {% csrf_token %}
+
+                                                {% if request.user.avatar %}
+                                                <img src="{{ request.user.avatar.url }}"
+                                                    alt="{{ request.user.username }}"
+                                                    class="w-6 h-6 rounded-full object-cover">
+                                                {% else %}
+                                                <img src="{% static 'images/default-avatar.png' %}"
+                                                    alt="{{ request.user.username }}"
+                                                    class="w-6 h-6 rounded-full object-cover">
+                                                {% endif %}
+
+                                                <div class="flex-1 relative overflow-hidden h-10">
+                                                    <textarea name="text" rows="1" placeholder="Add Comment...."
+                                                        class="w-full resize-none !bg-transparent px-4 py-2 focus:!border-transparent focus:!ring-transparent"
+                                                        required></textarea>
+                                                </div>
+
+                                                <button type="submit"
+                                                    class="text-sm rounded-full py-1.5 px-3.5 bg-secondery">Reply</button>
+                                            </form>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            {% empty %}
+                            <p class="text-gray-500 text-center col-span-3">No posts yet</p>
+                            {% endfor %}
+                        </div>
+
+                        {% else %}
+
+                        <div class="flex flex-col items-center justify-center text-center py-8">
+                            <img class="h-40 w-40 mb-4 mt-4" src="{% static 'images/padlocks.png' %}"
+                                alt="Private Account">
+                            <p class="text-gray-500 text-lg font-medium">Private Account</p>
+                            <p class="text-gray-600">Follow to see posts</p>
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function() {
+                            const btn = document.getElementById("privacy-toggle-btn");
+                            if (btn) {
+                                btn.addEventListener("click", function() {
+                                    fetch("{% url 'account:toggle_privacy' %}", {
+                                            method: "POST",
+                                            headers: {
+                                                "X-CSRFToken": "{{ csrf_token }}",
+                                                "Content-Type": "application/json",
+                                            },
+                                        })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.status === "success") {
+                                                btn.textContent = data.is_private ?
+                                                    "Switch to Public" : "Switch to Private";
+                                                btn.classList.toggle("bg-red-500", data.is_private);
+                                                btn.classList.toggle("hover:bg-red-600", data
+                                                    .is_private);
+                                                btn.classList.toggle("bg-green-500", !data
+                                                    .is_private);
+                                                btn.classList.toggle("hover:bg-green-600", !data
+                                                    .is_private);
+                                                alert(data.message);
+                                            }
+                                        });
+                                });
+                            }
+                        });
+                    </script>
+
+                    {% endblock %}

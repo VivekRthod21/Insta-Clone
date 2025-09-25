@@ -1,0 +1,51 @@
+
+{% extends 'account/base.html' %}
+{% load static %}
+{% block content%}
+
+    <div class="flex flex-col h-screen justify-center items-center">
+
+
+        <div class="max-w-sm mx-auto md:px-10 p-4 w-full ">
+
+
+            <div>
+
+                <!-- logo -->
+                <div class="flex justify-center mb-12">
+                    <img src="{% static 'images/logo-icon.png' %}" alt="" class="w-auto h-16 shrink-0 bg-fuchsia-100 px-3 rounded-2xl p-2.5">
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-3">
+                    {% csrf_token %}
+                    
+                    {{ form.non_field_errors }}
+
+                    {% for field in form %}
+                        <div>
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}
+                                <p class="text-red-500 text-sm">{{ field.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="font-medium w-full rounded-lg bg-slate-900 py-1.5 px-4 text-white h-[38px] active:scale-[0.97] transition-all duration-150">
+                        Sign up
+                    </button>
+
+                    <div class="space-x-2 text-sm text-center text-slate-400">
+                        <span>Already have an account?</span>
+                        <a href="{% url 'account:login' %}" class="text-gray-600 hover:text-gray-500">Login</a>
+                    </div>
+                </form>
+
+
+
+            </div>
+
+
+        </div>
+    </div>
+{% endblock content%}

@@ -1,0 +1,323 @@
+  {% load static %}
+  <!-- sidebar -->
+  <div id="sidebar" class="fixed top-0 left-0 z-40 max-md:top-auto max-md:bottom-0">
+
+      <div id="sidebar__inner"
+          class="flex sside md:flex-col justify-between md:h-screen md:p-2 p-1 transition-all duration-500 bg-white shadow dark:bg-dark2 2xl:w-72 xl:w-60 max-xl:w-[73px] max-md:w-screen max-md:border-t max-md:dark:border-slate-700">
+
+          <!-- logo -->
+          <div
+              class="flex h-20 px-2 max-md:fixed max-md:top-0 max-md:w-full max-md:bg-white/80 max-md:left-0 max-md:px-4 max-md:h-14 max-md:shadow-sm max-md:dark:bg-slate-900/80 backdrop-blur-xl">
+              <a href="{% url 'account:home' %}" id="logo" class="flex items-center gap-3">
+
+                  <!-- logo icon -->
+                  <img id="logo__icon" src="{% static 'images/logo-icon.png' %}" alt=""
+                      class="md:w-8 hidden text-2xl max-xl:!block max-md:!hidden shrink-0 uk-animation-scale-up">
+
+                  <!-- text logo -->
+                  <img id="logo__text" src="{% static 'images/logo.svg' %}" alt="logo.svg"
+                      class="w-full h-6 ml-1 max-xl:hidden max-md:block dark:!hidden">
+                  <img id="logo__text" src="{% static 'images/logo-dark.svg' %}" alt="logo-dark"
+                      class="w-full h-6 ml-1 !hidden max-xl:!hidden max-md:block dark:max-md:!block dark:!block">
+
+              </a>
+          </div>
+
+          <!-- nav -->
+          <nav class="flex-1 max-md:flex max-md:justify-around md:space-y-2">
+
+              <!-- Home -->
+              <a href="{% url 'account:home' %}" class="active">
+                  <svg id="icon__outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                      stroke-width="2" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                  </svg>
+                  <svg id="icon__solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
+                      class="hidden">
+                      <path fill-rule="evenodd"
+                          d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z"
+                          clip-rule="evenodd" />
+                  </svg>
+                  <span class="max-xl:hidden"> Home </span>
+
+                  <!-- Search -->
+                  <a href="#!">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                      </svg>
+                      <span class="max-xl:hidden"> Search </span>
+                  </a>
+                  <div class="sm:w-[397px] w-full bg-white shadow-lg md:!left-[73px] hidden !left-0 dark:bg-dark2 dark:border1 max-md:bottom-[57px]"
+                      uk-drop="animation: uk-animation-slide-left-small , uk-transform-origin-center-left ;animate-out: true; pos: left ; mode:click; offset: 9">
+                      <div class="md:h-screen overflow-y-auto h-[calc(100vh-120px)]">
+
+                          <!-- header -->
+                          <div class="px-5 py-4 space-y-5 border-b border-gray-100 dark:border-slate-700">
+                              <h3 class="md:text-xl text-lg font-medium mt-3 text-black dark:text-white">Search</h3>
+
+                              <div class="relative -mx-1">
+                                  <input type="text" id="userSearchInput" placeholder="Search"
+                                      class="bg-transparent w-full !pl-10 !py-2 !rounded-lg">
+                              </div>
+                          </div>
+
+                          <!-- contents list -->
+                          <div class="p-2 space-y-2 dark:text-white">
+
+                              <div class="flex items-center justify-between py-2.5 px-3 font-semibold">
+                                  <h4 class="text-white">Recent</h4>
+                                  <button type="button" class="text-blue-500 text-sm">Clear all</button>
+                              </div>
+
+                              <!-- Live search results -->
+                              <div id="searchResults" class="p-2 space-y-2 dark:text-white"></div>
+
+                          </div>
+
+                      </div>
+                  </div>
+
+                  <a href="{% url 'message:message_list'%}" class="max-md:!fixed max-md:top-2 max-md:right-2">
+                      <svg id="icon__outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                          stroke-width="2" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                      </svg>
+                      <svg id="icon__solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                          class="hidden">
+                          <path fill-rule="evenodd"
+                              d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
+                              clip-rule="evenodd"></path>
+                      </svg>
+                      <span class="max-xl:hidden"> Messages </span>
+                  </a>
+
+                  <!-- Notification -->
+                  <a href="#!" class="max-md:!fixed max-md:top-2 max-md:right-14 relative">
+                      <svg id="icon__outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                          stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                      </svg>
+                      <svg id="icon__solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                          class="hidden">
+                          <path
+                              d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                      </svg>
+                      <span class="max-xl:hidden"> Notifications </span>
+
+                      <div class="w-2 h-2 bg-red-600 rounded-full absolute left-7 top-2.5"></div>
+
+                  </a>
+                  <div class="sm:w-[397px] w-full bg-white shadow-lg md:!left-[73px] hidden !left-0 dark:bg-dark2 dark:border1 max-md:bottom-[57px]"
+                      uk-drop="pos: left-center;animate-out: true; animation: uk-animation-slide-left-medium ; mode:click">
+                      <div class="md:h-screen overflow-y-auto h-[calc(100vh-120px)]">
+
+                          <!-- header -->
+                          <div class="flex items-center justify-between px-5 py-4 mt-3">
+                              <h3 class="md:text-xl text-lg font-medium mt-3 text-white dark:text-white">Notification
+                              </h3>
+
+                              <div class="flex items-center gap-2">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                      stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                      <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                                      <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  </svg>
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                      stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                      <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                              </div>
+                          </div>
+
+                          <!-- contents list -->
+                          <div class="px-2 -mt-2 text-sm font-normal">
+
+                              <div class="px-5 py-3 -mx-2">
+                                  {% comment %} <h4 class="font-semibold text-white">New</h4> {% endcomment %}
+                              </div>
+
+                              <!-- Sidebar Notifications -->
+                              {% if pending_requests %}
+                              {% for req in pending_requests %}
+                              <div
+                                  class="relative flex items-center gap-3 p-2 duration-200 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700">
+
+                                  <!-- Avatar + Username link -->
+                                  <a href="{% url 'account:profile' req.from_user.username %}"
+                                      class="relative flex items-center gap-3 p-2 duration-200 rounded-xl hover:bg-secondery">
+                                      <div class="relative w-12 h-12 shrink-0">
+                                          {% if req.from_user.profile.image %}
+                                          <img src="{{ req.from_user.profile.image.url }}"
+                                              alt="{{ req.from_user.username }}"
+                                              class="object-cover w-full h-full rounded-full">
+                                          {% else %}
+                                          <img src="{% static 'images/default-avatar.png' %}"
+                                              alt="{{ req.from_user.username }}"
+                                              class="object-cover w-full h-full rounded-full">
+                                          {% endif %}
+                                      </div>
+                                      <div class="flex-1">
+                                          <p class="text-white"><b
+                                                  class="font-bold mr-1 text-white">{{ req.from_user.username }}</b>
+                                              wants to follow you on instello</p>
+                                          <div class="text-xs text-gray-500 mt-1.5 dark:text-white/80">
+                                              {{ req.created_at|timesince }} ago
+                                          </div>
+                                      </div>
+                                  </a>
+
+                                  <!-- Accept button -->
+                                  <form method="post" action="{% url 'account:accept_follow_request' req.id %}">
+                                      {% csrf_token %}
+                                      <button type="submit" class="button bg-primary-soft text-primary">Accept</button>
+                                  </form>
+                              </div>
+                              {% endfor %}
+                              {% else %}
+                              <p class="text-white">No New Follow Requests</p>
+                              {% endif %}
+
+                              {% comment %} {% url 'account:profile' notif.sender.username %} {% endcomment %}
+                              {% for notif in notifications %}
+                              <a href="{% url 'account:profile' request.user.username %}"
+                                  class="relative flex items-center gap-3 p-2 duration-200 rounded-xl hover:bg-secondery">
+                                  <div class="relative w-12 h-12 shrink-0">
+
+                                      {% if notif.sender.avatar %}
+                                      <img src="{{ notif.sender.avatar.url }}" alt="{{ notif.sender.username }}"
+                                          class="object-cover w-full h-full rounded-full">
+                                      {% else %}
+                                      <img src="{% static 'images/default.jpeg' %}" alt="{{ notif.sender.username }}"
+                                          class="object-cover w-full h-full rounded-full">
+                                      {% endif %}
+                                  </div>
+                                  <div class="flex-1">
+
+                                      <p class="text-white">
+                                          <b class="font-bold mr-1 text-white">{{ notif.sender.username }}</b> liked
+                                          your post
+                                          <img src="{{ notif.post.file.url }}" alt="{{ notif.sender.username }}"
+                                              class="object-cover w-14 h-14 rounded-md">
+                                      </p>
+                                      <div class="text-xs text-gray-500 mt-1.5 dark:text-white/80">
+                                          {{ notif.created_at|timesince }} ago
+                                      </div>
+                                  </div>
+                              </a>
+                              {% empty %}
+                              <p class="text-sm text-gray-500">No new notifications</p>
+                              {% endfor %}
+
+                          </div>
+
+                      </div>
+                  </div>
+
+                  <!-- create a post -->
+                  <a href="!#">
+
+                      <button uk-toggle="target: #create-post" uk-toggle="" class="flex items-center gap-3 w-full">
+                          <svg id="icon__outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                              stroke-width="1.5" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <svg id="icon__solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                              fill="currentColor" class="hidden">
+                              <path fill-rule="evenodd"
+                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v2.5h-2.5a.75.75 0 000 1.5h2.5v2.5a.75.75 0 001.5 0v-2.5h2.5a.75.75 0 000-1.5h-2.5v-2.5z"
+                                  clip-rule="evenodd" />
+                          </svg>
+                          <span class="max-xl:hidden"> Create </span></button>
+
+                  </a>
+
+                  <a href="{% url 'account:profile' request.user.username %}" class="max-md:!hidden">
+
+                      <svg id="icon__outline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                          stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <svg id="icon__solid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                          class="hidden">
+                          <path fill-rule="evenodd"
+                              d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                              clip-rule="evenodd" />
+                      </svg>
+                      <span class="max-xl:hidden"> Profile </span>
+                  </a>
+
+          </nav>
+
+          <!-- profile -->
+          <div>
+              <a id="profile-link" class="flex items-center gap-3 p-3 group">
+                  {% if request.user.avatar %}
+                  <img src="{{ request.user.avatar.url }}" alt="avatar"
+                      class="rounded-full md:w-7 md:h-7 w-5 h-5 shrink-0">
+                  {% else %}
+                  <img src="{% static 'images/logo-icon.png' %}" alt="Default Avatar" />
+                  {% endif %}
+                  <span class="font-semibold text-sm max-xl:hidden"> {{ request.user.username}}</span>
+                  <ion-icon name="chevron-forward-outline"
+                      class="text-xl ml-auto duration-200 group-aria-expanded:-rotate-90 max-xl:hidden"></ion-icon>
+              </a>
+              <div class="bg-white sm:w-64 2xl:w-[calc(100%-16px)] w-full shadow-lg border rounded-xl overflow-hidden max-md:!top-auto max-md:bottom-16 border2 dark:bg-dark2 hidden"
+                  uk-drop="animation:uk-animation-slide-bottom-medium ;animate-out: true">
+
+                  <div class="w-full h-1.5 bg-gradient-to-r to-purple-500 via-red-500 from-pink-500"></div>
+
+                  <div class="p-4 text-xs font-medium">
+                      <a href="{% url 'account:profile' request.user.username %}">
+                          {% if user.avatar %}
+                          <img src="{{ request.user.avatar.url }}" class="w-8 h-8 rounded-full" alt="">
+                          {% else %} <img src="{% static 'images/default.jpeg' %}" alt="Default Avatar" />{% endif %}
+                          <div class="mt-2 space-y-0.5">
+                              <div class="text-base font-semibold">{{ request.user.username}} </div>
+                              <div class="text-gray-400 dark:text-white/80"> @{{ request.user.username}} </div>
+                          </div>
+                      </a>
+                      <div class="mt-3 flex gap-3.5">
+                          <div> <a href="profile.html"> <strong> {{following_count}} </strong> <span
+                                      class="text-gray-400 dark:text-white/80 ml-1">Following </span> </a> </div>
+                          <div> <a href="profile.html"> <strong> {{followers_count}} </strong> <span
+                                      class="text-gray-400 dark:text-white/80 ml-1">Followers </span> </a> </div>
+                      </div>
+
+                  </div>
+                  <hr class="opacity-60">
+                  <ul class="text-sm font-semibold p-2">
+                      <li>
+                          <a href="{% url 'account:profile' request.user.username %}"
+                              class="flex gap-3 rounded-md p-2 hover:bg-secondery">
+                              <ion-icon name="person-outline" class="text-lg"></ion-icon> Profile
+                          </a>
+                      </li>
+
+                      <li>
+                          <a href="{% url 'account:logout' %}" class="flex gap-3 rounded-md p-2 hover:bg-secondery">
+                              <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                              {% if user.is_authenticated %}
+                              Log Out
+                              {% endif %}
+                          </a>
+
+                      </li>
+                  </ul>
+
+              </div>
+          </div>
+
+      </div>
+
+  </div>
+  <!-- end of sidebar -->

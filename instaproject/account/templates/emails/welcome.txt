@@ -1,0 +1,5 @@
+Hi {{ user.username }},
+
+Welcome to Instello! Thanks for signing up.
+
+— The Instello Team

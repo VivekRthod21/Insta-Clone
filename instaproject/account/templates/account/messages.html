@@ -1,0 +1,556 @@
+<!--Message.html-->{% extends "account/base.html" %} {% load static %} {% block title %}Instello-Message{% endblock title %} {% block content %}
+<div id="wrapper" class="h-screen overflow-hidden">
+   {% include "account/sidebar.html" %}
+
+
+    <main class="2xl:ml-[--w-side] xl:ml-[--w-side-md] md:ml-[--w-side-small]">
+
+
+    <div class="flex h-full bg-gray-100 dark:bg-slate-900">
+
+
+        <!-- Friends List -->
+        <div class="w-1/3 border-r dark:border-slate-700 bg-white dark:bg-slate-800 flex flex-col">
+            <div class="p-5 text-lg font-semibold border-b dark:border-slate-700 flex items-center gap-3">
+                <a href="{% url 'account:home' %}">
+                    <svg class="w-5 h-5 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5H1m0 0 4 4M1 5l4-4" />
+                    </svg>
+                </a> Chats
+            </div>
+
+            <div class="flex-1 overflow-y-auto"> 
+              {% for user in chat_users %}
+                <a href="{% url 'message:chat_room' user.id %}" class="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-slate-700 transition rounded-xl">
+                    <div class="relative w-12 h-12"> {% if user.avatar %} <img src="{{ user.avatar.url }}" class="w-full h-full rounded-full object-cover"> {% elif user.profile and user.profile.image %} <img src="{{ user.profile.image.url }}" class="w-full h-full rounded-full object-cover">                        {% else %} <img src="{% static 'images/default.jpeg' %}" class="w-full h-full rounded-full object-cover"> {% endif %} 
+                    <span id="on-symbol" class="absolute bottom-0 right-0 w-3 h-3 bg-gray-200 rounded-full border border-white"></span>
+                    
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-900 dark:text-white">{{ user.username }}</p>
+                        <p class="text-xs text-gray-500 truncate"> {{ user.last_message|default:"Start a chat" }}</p>
+                        
+                    </div>
+                </a> 
+                {% empty %}
+                <p class="text-center text-gray-500 mt-10">No followers</p> 
+              {% endfor %} 
+            </div>
+
+
+        </div>
+
+        <!-- Chat Area -->
+        <div class="w-2/3 flex flex-col bg-gray-50 dark:bg-slate-900">
+            <!-- Chat Header -->
+{% if other_user %}
+<div class="flex items-center justify-between px-6 py-4 border-b dark:border-slate-700 bg-gray-100 dark:bg-slate-800">
+    
+    <!-- Left side: Avatar + Username -->
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10">
+            {% if other_user %}
+            <img src="{{ other_user.avatar.url }}" class="w-full h-full rounded-full object-cover">
+            {% else %}
+            <img src="{% static 'images/default.jpeg' %}" class="w-full h-full rounded-full object-cover">
+            {% endif %}
+        </div>
+        <div>
+            <p class="font-semibold text-gray-900 dark:text-white">{{ other_user.username }}</p>
+            <p id="presence" class="text-xs font-medium text-gray-400">Offline</p>
+        </div>
+    </div>
+
+    <!-- Right side: Info Button -->
+    <button type="button" class="hover:bg-slate-100 dark:hover:bg-slate-700 p-1.5 rounded-full"
+        uk-toggle="target: .rightt ; cls: hidden" aria-expanded="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="w-6 h-6 text-gray-900 dark:text-white">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path>
+        </svg>
+    </button>
+</div>
+
+{% else %}
+<div class="flex-1 flex items-center justify-center">
+    <p class="text-gray-500 dark:text-gray-400 text-lg">Select a user to start chatting</p>
+</div>
+{% endif %}
+
+
+            <!-- Chat Messages Scrollable Area -->
+           <div id="chatbox" class="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+                  {% for date, messages in grouped_chats.items %}
+                    <!-- Date Separator -->
+                    <div class="flex justify-center">
+                      <div class="font-medium text-gray-500 text-sm dark:text-white/70">
+                        {{ date }}
+                      </div>
+                    </div>
+
+
+                    
+
+                    {% for chat in messages %}
+                      <div class="flex flex-col {% if chat.sender == request.user %}items-end{% else %}items-start{% endif %} gap-1">
+                        <!-- Chat Bubble -->
+                        <div class="{% if chat.sender == request.user %}
+                                    bg-blue-500 text-white
+                                  {% else %}
+                                    bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100
+                                  {% endif %}
+                                  px-4 py-2 rounded-2xl max-w-xs break-words shadow-md">
+
+                          <div class="text-sm">{{ chat.content }}</div>
+
+                        </div>
+                        
+
+                        <!-- Timestamp -->
+                        <span class="text-xs text-gray-400 dark:text-gray-500">
+                          {{ chat.timestamp|date:"H:i" }}
+                        </span>
+
+                        
+
+                      </div>
+                    {% endfor %}
+
+
+
+
+
+
+
+                  {% empty %}
+                    <div class="text-sm text-gray-500">Start Messaging</div>
+                  {% endfor %}
+                        {% if is_blocked %}
+                        <div class="flex justify-center">
+                          <div class="font-sm text-gray-500 text-sm dark:text-white/70">Blocked</div>
+                          </div>
+                          
+                        {% endif %}
+            </div>
+
+
+            <!-- Chat Input -->
+            {% if other_user %}
+<form id="chat-form" 
+      class="flex items-center gap-2 p-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900">
+
+   
+
+    <!-- Input Field -->
+    <div class="flex-1">
+        <textarea id="chat-input" name="message" rows="1"
+            placeholder="{% if is_blocked %}Chat disabled{% else %}Write your message...{% endif %}"  
+            class="w-full resize-none rounded-3xl px-4 py-2 bg-gray-100 dark:bg-gray-800 text-sm 
+                   focus:outline-none focus:ring-1 focus:ring-blue-400"
+            required  
+            {% if is_blocked %}disabled aria-disabled="true"{% endif %}></textarea>
+    </div>
+
+     <!-- Emoji Buttons -->
+    <div class="flex items-center gap-1">
+        <button type="button" class="emoji-btn text-xl hover:scale-110 transition" data-emoji="😊">😊</button>
+        <button type="button" class="emoji-btn text-xl hover:scale-110 transition" data-emoji="😂">😂</button>
+        <button type="button" class="emoji-btn text-xl hover:scale-110 transition" data-emoji="❤️">❤️</button>
+    </div>
+
+    <!-- Send Button -->
+    <button type="submit" id="send-btn"
+        class="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-blue-500 hover:bg-blue-600 text-white shadow-md active:scale-95 transition">
+        <ion-icon name="send-outline" class="text-lg"></ion-icon>
+    </button>
+</form>
+{% endif %}
+
+        </div>
+
+
+        
+    </div>
+</div>
+
+
+
+ <!-- user profile right info -->
+                    <div class="rightt w-full h-full absolute top-0 right-0 z-10 hidden transition-transform">
+                        <div class="w-[360px] border-l shadow-lg h-screen bg-white absolute right-0 top-0 uk-animation-slide-right-medium delay-200 z-50 dark:bg-dark2 dark:border-slate-700">
+
+                            <div class="w-full h-1.5 bg-gradient-to-r to-purple-500 via-red-500 from-pink-500 -mt-px"></div>
+
+                            <div class="py-10 text-center text-sm pt-20">
+                                <img src="{{other_user.avatar.url}}" class="w-24 h-24 rounded-full mx-auto mb-3" alt="">
+                                <div class="mt-8">
+                                    <div class="md:text-xl text-base font-medium text-black dark:text-white"> {{other_user.username}} </div>
+                                    <div class="text-gray-500 text-sm mt-1 dark:text-white/80">@{{other_user.username}}</div>
+                                </div>
+                                <div class="mt-5">
+                                    <a href="{% if other_user and other_user.username %}
+                                      {% url 'account:profile' other_user.username %}
+                                    {% else %}
+                                      {% url 'account:home' %}
+                                    {% endif %}" class="inline-block rounded-full px-4 py-1.5 text-sm font-semibold bg-secondery">View profile</a>
+                                </div>
+                            </div>
+
+                            <hr class="opacity-80 dark:border-slate-700">
+
+                            <ul class="text-base font-medium p-3">
+                              
+                                {% comment %} <li> <button type="button" class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-secondery"> <ion-icon name="flag-outline" class="text-2xl"></ion-icon> Report     </button></li> {% endcomment %}
+                                <li> 
+                                 {% if other_user and other_user.id %}
+  <button id="clear-chat-btn" data-url="{% url 'message:clear-chat' other_user.id %}" type="button" class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-secondery">
+    <ion-icon name="trash-outline" class="text-2xl"></ion-icon> Clear chat history 
+  </button> 
+{% endif %}
+
+                                </li>
+                                 
+                                <li>
+                                {% if other_user and other_user.id %}
+                                {% if is_blocked %}
+                                    <button class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-green-50 text-green-500"
+                                            onclick="window.location.href='{% url 'message:unblock-user' other_user.id %}'">
+                                      <ion-icon name="checkmark-circle-outline" class="text-2xl"></ion-icon> Unblock
+                                    </button>
+                                {% else %}
+                                    <button class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-red-50 text-red-500"
+                                            onclick="window.location.href='{% url 'message:block-user' other_user.id %}'">
+                                      <ion-icon name="stop-circle-outline" class="text-2xl"></ion-icon> Block
+                                    </button>
+                                {% endif %}
+                            {% endif %}
+
+
+
+
+
+
+
+                                   {% comment %} <button type="button" class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-red-50 text-red-500"> <ion-icon name="stop-circle-outline" class="text-2xl"></ion-icon> Block </button>  {% endcomment %}
+                                  </li>
+                                {% comment %} <li> <button type="button" class="flex items-center gap-5 rounded-md p-3 w-full hover:bg-red-50 text-red-500"> <ion-icon name="trash-outline" class="text-2xl"></ion-icon> Delete Chat   </button> </li> {% endcomment %}
+
+                            </ul>
+
+                            <!-- close button -->
+                            <button type="button" class="absolute top-0 right-0 m-4 p-2 bg-secondery rounded-full" uk-toggle="target: .rightt ; cls: hidden">
+                                <ion-icon name="close" class="text-2xl flex"></ion-icon>
+                            </button>
+
+                        </div>
+
+                        <!-- overly -->
+                        <div class="bg-slate-100/40 backdrop-blur absolute w-full h-full dark:bg-slate-800/40" uk-toggle="target: .rightt ; cls: hidden"></div>
+                      </div> 
+
+<script>
+
+  function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+  return match ? decodeURIComponent(match[2]) : null;
+}
+const csrftoken = getCookie('csrftoken');
+
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('#clear-chat-btn');
+  if (!btn) return;
+
+  const url = btn.dataset.url;
+  if (!url) return;
+
+  if (!confirm('Are you sure you want to clear this chat?')) return;
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'ok') {
+      const chatbox = document.getElementById('chatbox');
+      if (chatbox) {
+        chatbox.innerHTML = '<div class="text-sm text-gray-500">Chat history cleared.</div>';
+      }
+    }
+  })
+  .catch(console.error);
+});
+
+
+
+
+
+  const meId = {{ request.user.id }};
+  const otherId = {{ other_user.id|default:"0" }};
+
+
+    function scrollToBottom() {
+        const chatbox = document.getElementById("chatbox");
+        chatbox.scrollTop = chatbox.scrollHeight;
+      }
+      // Example: when a new message is added dynamically
+      function addMessage(messageHtml) {
+        const chatbox = document.getElementById("chatbox");
+        chatbox.insertAdjacentHTML('beforeend', messageHtml);
+        scrollToBottom();
+      }
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const message = chatInput.value.trim();
+        if (message !== "") {
+          sendMessage(message);
+          chatInput.value = ""; // clear after sending
+          scrollToBottom();
+        }
+      });
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) { // Press Enter (without Shift)
+          e.preventDefault(); // prevent new line
+          chatForm.requestSubmit(); // trigger form submit
+        }
+      });
+    
+      function sendMessage(message) {
+        // If using AJAX or WebSocket
+        // Example for WebSocket:
+        chatSocket.send(JSON.stringify({
+          message: message,
+          sender: myId,
+          receiver: chatUserId
+        }));
+        // If using standard form POST, remove the sendMessage() and let form submit
+      }
+      const roomName = "{{ room_name|escapejs }}";
+      const myId = "{{ request.user.id|escapejs }}";
+      if (!roomName) {
+        console.warn("No chat room selected.");
+      } else 
+      {
+        console.log("Connecting to room:", roomName);
+        const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+        const socketUrl = `${wsScheme}://${window.location.host}/ws/chat/${encodeURIComponent(roomName)}/`;
+        const chatSocket = new WebSocket(socketUrl);
+        const chatbox = document.querySelector("#chatbox");
+    
+        function scrollToBottom() {
+          chatbox.scrollTop = chatbox.scrollHeight;
+        }
+        chatSocket.onopen = () => console.log("WebSocket connected.");
+        chatSocket.onclose = () => console.warn("WebSocket closed unexpectedly.");
+
+
+        chatSocket.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+
+    // Handle presence updates first
+    if (data.type === "presence" && Array.isArray(data.online_user_ids)) {
+        const online = data.online_user_ids.includes(otherId);
+        const el = document.getElementById("presence");
+        const osm = document.getElementById("on-symbol");
+
+        console.log('------------------------------presence update ----------------------------');
+        if (osm) {
+            osm.classList.toggle("bg-green-500");
+        }
+        if (el) {
+            el.textContent = online ? "Online" : "Offline";
+            el.classList.toggle("text-green-500", online);
+            el.classList.toggle("text-gray-400", !online);
+        }
+        return; // presence handled
+    }
+
+    console.log("New message:", data);
+
+    // Create the message container
+    const div = document.createElement("div");
+    div.classList.add("flex", "flex-col", data.sender === myId ? "items-end" : "items-start", "gap-1");
+
+    // Create the chat bubble with appropriate styles
+    const bubble = document.createElement("div");
+    bubble.classList.add(
+        "px-4", "py-2", "rounded-2xl", "max-w-xs", "break-words", "shadow-md", "text-sm"
+    );
+
+    // Apply CSS classes based on sender or receiver
+    console.log('Sender:', data.sender, 'My ID:', myId);
+    if (data.sender === myId) {
+        bubble.classList.add("bg-blue-500", "text-white");
+    } else {
+        bubble.classList.add("bg-gray-200", "text-gray-900", "dark:bg-gray-700", "dark:text-gray-100");
+    }
+
+    // Add the message content
+    bubble.innerHTML = `<span>${escapeHtml(data.message)}</span>`;
+    
+    // Append the chat bubble to the message container
+    div.appendChild(bubble);
+
+    // Create and add the timestamp
+    const timestamp = document.createElement("span");
+    timestamp.classList.add("text-xs", "text-gray-400", "dark:text-gray-500");
+    timestamp.textContent = new Date(data.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+    div.appendChild(timestamp);
+
+    // Append the new message to the chatbox
+    const chatbox = document.getElementById("chatbox");
+    chatbox.appendChild(div);
+
+    // Scroll to the bottom of the chatbox
+    scrollToBottom();
+    // Auto-refresh the page when a new message is received
+    window.location.reload();  // This will reload the page immediately
+};
+
+
+
+
+
+
+
+
+        document.querySelector("#send-btn").onclick = () => {
+          const input = document.querySelector("#chat-input");
+          const msg = input.value.trim();
+          if (!msg) return;
+          chatSocket.send(JSON.stringify({
+            message: msg
+          }));  
+          input.value = "";
+        };
+    
+        function escapeHtml(text) {
+          return text.replace(/&/g, "&amp;").replace(/ < /g,"&lt;").replace(/ > /g,"&gt;");
+          }
+        }
+</script> 
+
+
+
+
+
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const clearChatBtn = document.getElementById("clear-chat-btn");
+
+    if (clearChatBtn) {
+      clearChatBtn.addEventListener("click", function () {
+        // Get the URL from the button's data-url attribute
+        const url = clearChatBtn.getAttribute("data-url");
+
+        // Send an AJAX request to clear the chat
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name="csrfmiddlewaretoken"]').value, // Add CSRF token
+            "X-Requested-With": "XMLHttpRequest" // Specify it's an AJAX request
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === "ok") {
+            // Optionally remove chat messages from the UI
+            const chatbox = document.getElementById("chatbox");
+            if (chatbox) {
+              chatbox.innerHTML = ""; // Clear the chat messages in the UI
+            }
+
+            // Optionally hide or disable the clear button
+            clearChatBtn.setAttribute("disabled", true);
+            clearChatBtn.textContent = "Chat history cleared";
+          } else {
+            alert("Something went wrong. Please try again.");
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert("An error occurred. Please try again.");
+        });
+      });
+    }
+  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  document.querySelectorAll(".emoji-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const emoji = btn.dataset.emoji;
+        const input = document.getElementById("chat-input");
+
+        // Insert emoji at cursor position
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const text = input.value;
+        input.value = text.substring(0, start) + emoji + text.substring(end);
+
+        // Move cursor after emoji
+        input.selectionStart = input.selectionEnd = start + emoji.length;
+
+        input.focus();
+    });
+});
+</script>
+
+
+
+
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+
+    // Handle Enter key
+    input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // stop new line
+            form.requestSubmit(); // trigger form submit
+        }
+    });
+
+    // Emoji insert logic (from earlier)
+    document.querySelectorAll(".emoji-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const emoji = btn.dataset.emoji;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            input.value = text.substring(0, start) + emoji + text.substring(end);
+            input.selectionStart = input.selectionEnd = start + emoji.length;
+            input.focus();
+        });
+    });
+});
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "account/base.html" %}
+{% load static %}
+
+{% block title %}Saved Posts{% endblock %}
+
+{% block content %}
+<div id="wrapper">
+
+    {% include "account/sidebar.html" %}
+        <main class="2xl:ml-[--w-side] xl:ml-[--w-side-md] md:ml-[--w-side-small]">
+
+        <div class="main__inner">
+
+
+
+<div class="max-w-6xl mx-auto px-4 py-6">
+                <a href="{% url 'account:profile' username=request.user.username %}">
+                    <ion-icon name="chevron-back-outline"></ion-icon> Back
+                </a>
+  <h1 class="text-2xl font-bold text-white mb-4">Saved Posts</h1>
+
+  {% comment %} {% if messages %}
+    <div class="space-y-2 mb-4">
+      {% for message in messages %}
+        <div class="px-4 py-2 rounded text-sm
+                    {% if message.tags == 'success' %} bg-green-600 text-white
+                    {% elif message.tags == 'info' %} bg-blue-600 text-white
+                    {% else %} bg-slate-700 text-white {% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %} {% endcomment %}
+
+
+<div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+  {% for saved in saved_posts %}
+    {% with post=saved.post %}
+    <div 
+      class="bg-slate-800 rounded-lg overflow-hidden shadow cursor-pointer"
+      x-data="{ open: false }"
+    >
+      <!-- Thumbnail Click Opens Modal -->
+      <div @click="open = true">
+        <a href="{% url 'account:profile' post.author.username %}" class="flex items-center gap-2 px-2 py-2">
+          {% if post.author.avatar %}
+            <img src="{{ post.author.avatar.url }}" class="w-5 h-5 rounded-full object-cover">
+          {% else %}
+            <img src="{% static 'images/default-avatar.png' %}" class="w-5 h-5 rounded-full object-cover">
+          {% endif %}
+          <span class="text-xs text-white/80">{{ post.author.username }}</span>
+        </a>
+
+        <div class="relative w-full h-32 md:h-40 lg:h-44">
+          {% if post.is_video %}
+            <video class="w-full h-full object-cover" preload="metadata">
+              <source src="{{ post.file.url }}" type="video/mp4">
+            </video>
+          {% elif post.is_image %}
+            <img src="{{ post.file.url }}" class="w-full h-full object-cover">
+          {% endif %}
+        </div>
+
+        <div class="px-2 py-1 text-xs text-white/80 truncate">
+          {{ post.caption }}
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div 
+        x-show="open"
+        x-transition
+        @keydown.escape.window="open = false"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+        x-cloak
+      >
+        <div class="bg-slate-900 text-white rounded-lg max-w-2xl w-full mx-4 relative shadow-lg border border-white/10 ">
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-slate-700 px-4 py-3">
+            <div class="flex items-center gap-2">
+              {% if post.author.avatar %}
+                <img src="{{ post.author.avatar.url }}" class="w-6 h-6 rounded-full object-cover">
+              {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" class="w-6 h-6 rounded-full object-cover">
+              {% endif %}
+              <span class="text-sm text-white/80">{{ post.author.username }}</span>
+            </div>
+            <button @click="open = false" class="text-white text-xl hover:text-red-400">&times;</button>
+          </div>
+
+          <!-- Content -->
+          <div class="p-4">
+            {% if post.is_video %}
+              <video class="w-full rounded" controls>
+                <source src="{{ post.file.url }}" type="video/mp4">
+              </video>
+            {% elif post.is_image %}
+              <img src="{{ post.file.url }}" class="w-full rounded object-contain">
+            {% endif %}
+            <p class="mt-3 text-sm text-white/80">{{ post.caption }}</p>
+
+    
+                                          
+{% if user.is_authenticated %}
+<button type="button" class="save-btn button__ico ml-auto h-10 w-10" data-post-id="{{ post.id }}"
+    data-url="{% url 'account:toggle_save_post' %}" aria-pressed="{{ post.is_saved|yesno:'true,false' }}"
+    title="Save/Unsave Post">
+    {% if post.is_saved %}
+    <ion-icon class="text-xl" name="bookmark"></ion-icon>
+    {% else %}
+    <ion-icon class="text-xl" name="bookmark-outline"></ion-icon>
+    {% endif %}
+</button>
+{% endif %}
+
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+  {% empty %}
+    <p class="text-gray-400">No saved posts yet.</p>
+  {% endfor %}
+</div>
+
+
+
+
+
+
+
+
+
+
+  {% if is_paginated %}
+    <div class="mt-6 flex items-center justify-center gap-2">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-1 rounded bg-slate-700 text-white">Prev</a>
+      {% endif %}
+      <span class="text-white/70">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1 rounded bg-slate-700 text-white">Next</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+
+
+
+
+</div>
+</div>
+</div>
+
+
+
+<script>
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return decodeURIComponent(parts.pop().split(';').shift());
+  }
+  const csrftoken = getCookie('csrftoken');
+
+  // tiny toast
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.className = "fixed top-5 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-lg z-[9999]";
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1500);
+  }
+
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.save-btn');
+    if (!btn) return;
+
+    const url = btn.dataset.url;
+    const postId = btn.dataset.postId;
+    const icon = btn.querySelector('ion-icon');
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrftoken,
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ post_id: postId })
+      });
+
+      if (!res.ok) throw new Error('Network error');
+
+      const data = await res.json();
+
+      if (data.saved) {
+        btn.setAttribute('aria-pressed', 'true');
+        icon.setAttribute('name', 'bookmark');
+        showToast('Saved Post');
+      } else {
+        btn.setAttribute('aria-pressed', 'false');
+        icon.setAttribute('name', 'bookmark-outline');
+        showToast('Removed Post');
+        setInterval(autoRefresh, 1000); 
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Something went wrong');
+    }
+  });
+
+  
+</script>
+<script type="text/javascript">
+    function autoRefresh() {
+        window.location.reload(true); // 'true' forces reload from the server, not cache
+    }
+</script>
+
+{% endblock %}
